@@ -500,6 +500,7 @@ def plot_comparison(results: list, save_path: str):
     fig, ax1 = plt.subplots(figsize=(10, 6))
     fig.patch.set_facecolor("#1a1a2e")
     ax1.set_facecolor("#16213e")
+    ax1.set_ylim(0, max(accuracies) * 1.15)
 
     x     = np.arange(len(lambdas))
     width = 0.35
@@ -516,6 +517,7 @@ def plot_comparison(results: list, save_path: str):
 
     ax2 = ax1.twinx()
     ax2.set_facecolor("#16213e")
+    ax2.set_ylim(0, max(sparsities) * 1.15)
     bars2 = ax2.bar(x + width/2, sparsities, width, label="Sparsity (%)",
                     color="#C44E52", edgecolor="black", alpha=0.9)
     ax2.set_ylabel("Sparsity (%)", color="#C44E52", fontsize=12)
@@ -588,9 +590,9 @@ def plot_training_history(all_results: list, save_path: str):
 def write_report(results: list, best: dict, save_dir: str):
     """Write final Markdown report with explanation, results table, and plot refs."""
     report_path  = os.path.join(save_dir, "report.md")
-    gate_plot    = os.path.join(save_dir, "results", "best_model_gate_distribution.png")
-    compare_plot = os.path.join(save_dir, "results", "sparsity_accuracy_tradeoff.png")
-    history_plot = os.path.join(save_dir, "results", "training_history.png")
+    gate_plot    = "results/best_model_gate_distribution.png"
+    compare_plot = "results/sparsity_accuracy_tradeoff.png"
+    history_plot = "results/training_history.png"
 
     with open(report_path, "w", encoding="utf-8") as f:
         f.write("# Self-Pruning Neural Network — Case Study Report\n\n")
@@ -628,10 +630,10 @@ def write_report(results: list, best: dict, save_dir: str):
         f.write(
             "```\n"
             "Input (3 x 32 x 32 = 3072 features)\n"
-            "   PrunableLinear(3072, 256) -> BatchNorm1d -> ReLU -> Dropout(0.2)\n"
-            "   PrunableLinear( 256, 128) -> BatchNorm1d -> ReLU -> Dropout(0.2)\n"
-            "   PrunableLinear( 128,  64) -> BatchNorm1d -> ReLU -> Dropout(0.2)\n"
-            "   PrunableLinear(  64,  10)  [logits]\n"
+            "   PrunableLinear(3072, 1024) -> BatchNorm1d -> ReLU -> Dropout(0.1)\n"
+            "   PrunableLinear(1024,  512) -> BatchNorm1d -> ReLU -> Dropout(0.1)\n"
+            "   PrunableLinear( 512,  128) -> BatchNorm1d -> ReLU -> Dropout(0.1)\n"
+            "   PrunableLinear( 128,   10)  [logits]\n"
             "```\n\n"
             "| Hyperparameter | Value |\n"
             "|----------------|-------|\n"
@@ -639,7 +641,7 @@ def write_report(results: list, best: dict, save_dir: str):
             "| Base LR        | 5e-3  |\n"
             "| Gate LR        | 1.5e-2 (3x base) |\n"
             "| LR Schedule    | Cosine Annealing  |\n"
-            "| Epochs         | 20 (5-epoch lambda warmup) |\n"
+            "| Epochs         | 50 (10-epoch lambda warmup) |\n"
             "| Batch Size     | 128   |\n"
             "| Gate Init      | sigmoid(3.0) ≈ 0.95 (fully open) |\n"
             "| Pruning Threshold | 0.01 |\n"

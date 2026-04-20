@@ -32,10 +32,10 @@ The L1 constant-push vs. CE counter-gradient competition produces:
 
 ```
 Input (3 x 32 x 32 = 3072 features)
-   PrunableLinear(3072, 256) -> BatchNorm1d -> ReLU -> Dropout(0.2)
-   PrunableLinear( 256, 128) -> BatchNorm1d -> ReLU -> Dropout(0.2)
-   PrunableLinear( 128,  64) -> BatchNorm1d -> ReLU -> Dropout(0.2)
-   PrunableLinear(  64,  10)  [logits]
+   PrunableLinear(3072, 1024) -> BatchNorm1d -> ReLU -> Dropout(0.1)
+   PrunableLinear(1024,  512) -> BatchNorm1d -> ReLU -> Dropout(0.1)
+   PrunableLinear( 512,  128) -> BatchNorm1d -> ReLU -> Dropout(0.1)
+   PrunableLinear( 128,   10)  [logits]
 ```
 
 | Hyperparameter | Value |
@@ -44,7 +44,7 @@ Input (3 x 32 x 32 = 3072 features)
 | Base LR        | 5e-3  |
 | Gate LR        | 1.5e-2 (3x base) |
 | LR Schedule    | Cosine Annealing  |
-| Epochs         | 20 (5-epoch lambda warmup) |
+| Epochs         | 50 (10-epoch lambda warmup) |
 | Batch Size     | 128   |
 | Gate Init      | sigmoid(3.0) ≈ 0.95 (fully open) |
 | Pruning Threshold | 0.01 |
@@ -60,27 +60,27 @@ Input (3 x 32 x 32 = 3072 features)
 
 ## 4. Gate Value Distribution (Best Model)
 
-Best model: lambda = 1.0 (Acc=63.58%, Sparsity=45.3%)
+Best model: lambda = 10.0 (Acc=62.98%, Sparsity=88.3%)
 
 The histogram confirms the bimodal distribution:
 - **Spike at 0**: pruned, unimportant connections
 - **Cluster near 1**: surviving connections
 
-![Gate Distribution](D:\Projects\SelfPruningNN\results\best_model_gate_distribution.png)
+![Gate Distribution](results/best_model_gate_distribution.png)
 
 ## 5. Sparsity vs. Accuracy Trade-off
 
-![Sparsity vs Accuracy](D:\Projects\SelfPruningNN\results\sparsity_accuracy_tradeoff.png)
+![Sparsity vs Accuracy](results/sparsity_accuracy_tradeoff.png)
 
 ## 6. Training History
 
-![Training History](D:\Projects\SelfPruningNN\results\training_history.png)
+![Training History](results/training_history.png)
 
 ## 7. Per-Layer Sparsity
 
 | Lambda | fc1 | fc2 | fc3 | fc4 |
 |:------:|:---:|:---:|:---:|:---:|
-| 1.0 | 52.1% | 10.7% | 0.0% | 0.0% |
+| 1.0 | 27.0% | 0.0% | 0.0% | 0.0% |
 | 5.0 | 85.5% | 58.8% | 15.7% | 0.0% |
 | 10.0 | 91.7% | 74.5% | 36.3% | 0.0% |
 
